@@ -1,0 +1,29 @@
+app:
+  datasource:
+    # Instancia PRIMARIA: lectura + escritura
+    primary:
+      jdbc-url: jdbc:postgresql://localhost:5432/demo
+      username: demo
+      password: demo
+      driver-class-name: org.postgresql.Driver
+    # REPLICA de solo lectura
+    replica:
+      jdbc-url: jdbc:postgresql://localhost:5433/demo
+      username: demo
+      password: demo
+      driver-class-name: org.postgresql.Driver
+
+spring:
+  jpa:
+    hibernate:
+      # Solo para el demo. En produccion: migraciones (Flyway/Liquibase), nunca ddl-auto.
+      # El DDL se ejecuta contra la PRIMARIA (transaccion de escritura) y se replica sola.
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.example.demo.config.RoutingDataSource: INFO

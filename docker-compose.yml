@@ -1,0 +1,33 @@
+# Primaria + replica de streaming, listas para el demo.
+# Las imagenes bitnami configuran la replicacion fisica via variables de entorno,
+# que es la forma mas corta de tener un standby real sin pg_basebackup manual.
+# Puedes cambiar de imagen/tag; lo que importa es: una primaria r/w y una replica de solo lectura.
+
+services:
+  primary:
+    #image: bitnami/postgresql:16.3.0
+    image: bitnamilegacy/postgresql:16.3.0
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRESQL_REPLICATION_MODE=master
+      - POSTGRESQL_REPLICATION_USER=repl
+      - POSTGRESQL_REPLICATION_PASSWORD=replpass
+      - POSTGRESQL_USERNAME=demo
+      - POSTGRESQL_PASSWORD=demo
+      - POSTGRESQL_DATABASE=demo
+
+  replica:
+    #image: bitnami/postgresql:16.3.0
+    image: bitnamilegacy/postgresql:16.3.0
+    ports:
+      - "5433:5432"
+    depends_on:
+      - primary
+    environment:
+      - POSTGRESQL_REPLICATION_MODE=slave
+      - POSTGRESQL_REPLICATION_USER=repl
+      - POSTGRESQL_REPLICATION_PASSWORD=replpass
+      - POSTGRESQL_MASTER_HOST=primary
+      - POSTGRESQL_MASTER_PORT_NUMBER=5432
+      - POSTGRESQL_PASSWORD=demo
